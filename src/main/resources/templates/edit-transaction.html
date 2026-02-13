@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Transaction</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <nav class="glass-nav">
+        <a th:href="@{/dashboard}" class="nav-brand">FinanceHub</a>
+
+        <div class="hamburger-menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+
+        <div class="nav-links">
+            <a th:href="@{/dashboard}">Dashboard</a>
+            <a th:href="@{/view/family-members}">Family</a>
+            <a th:href="@{/view/transactions}" class="active">Transactions</a>
+            <a th:href="@{/view/categories}">Categories</a>
+            <a th:href="@{/view/deposits}">Fixed Deposits</a>
+            <a th:href="@{/view/debts}">Debts</a>
+            <a th:href="@{/logout}" style="color: var(--danger);">Logout</a>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <a th:href="@{/view/transactions}"
+            style="color: var(--text-muted); text-decoration: none; margin-bottom: 1rem; display: inline-block;">&larr;
+            Back to Transactions</a>
+
+        <div class="card" style="max-width: 600px; margin: 0 auto;">
+            <h3 style="margin-bottom: 1.5rem; color: var(--text-main);">Edit Transaction</h3>
+
+            <form th:action="@{/view/transactions/edit/{id}(id=${transaction.transactionId})}"
+                th:object="${transaction}" method="post">
+                <div>
+                    <label>Amount:</label>
+                    <input type="number" step="0.01" th:field="*{amount}" required placeholder="₹">
+                </div>
+
+                <div>
+                    <label>Description:</label>
+                    <input type="text" th:field="*{description}" placeholder="Description">
+                </div>
+
+                <div>
+                    <label>Date:</label>
+                    <input type="date" th:field="*{transactionDate}">
+                </div>
+
+                <div>
+                    <label>Family Member:</label>
+                    <select name="memberId" required>
+                        <option th:each="member : ${members}" th:value="${member.memberId}" th:text="${member.name}"
+                            th:selected="${member.memberId == transaction.member.memberId}">
+                        </option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Category:</label>
+                    <select name="categoryId">
+                        <option value="">None</option>
+                        <option th:each="cat : ${categories}" th:value="${cat.categoryId}" th:text="${cat.categoryName}"
+                            th:selected="${transaction.category != null && cat.categoryId == transaction.category.categoryId}">
+                        </option>
+                    </select>
+                </div>
+
+                <!-- Duplicate Category Selection Removed -->
+
+                <!-- Linked Debt Removed -->
+
+                <button type="submit">Update Transaction</button>
+            </form>
+        </div>
+    </div>
+
+    <script th:src="@{/js/script.js}"></script>
+</body>
+
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Category</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <nav class="glass-nav">
+        <a th:href="@{/dashboard}" class="nav-brand">FinanceHub</a>
+
+        <div class="hamburger-menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+
+        <div class="nav-links">
+            <a th:href="@{/dashboard}">Dashboard</a>
+            <a th:href="@{/view/family-members}">Family</a>
+            <a th:href="@{/view/transactions}">Transactions</a>
+            <a th:href="@{/view/categories}">Categories</a>
+            <a th:href="@{/view/deposits}">Fixed Deposits</a>
+            <a th:href="@{/view/debts}">Debts</a>
+            <a th:href="@{/logout}" style="color: var(--danger);">Logout</a>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <a th:href="@{/view/categories}"
+            style="color: var(--text-muted); text-decoration: none; margin-bottom: 1rem; display: inline-block;">&larr;
+            Back to Categories</a>
+
+        <div class="card" style="max-width: 600px; margin: 0 auto;">
+            <h3 style="margin-bottom: 1.5rem; color: var(--text-main);">Edit Category</h3>
+
+            <form th:action="@{/view/categories/edit/{id}(id=${category.categoryId})}" th:object="${category}"
+                method="post">
+                <div>
+                    <label>Category Name:</label>
+                    <input type="text" th:field="*{categoryName}" required>
+                </div>
+
+                <div>
+                    <label>Type:</label>
+                    <select th:field="*{type}">
+                        <option value="INCOME">Income</option>
+                        <option value="EXPENSE">Expense</option>
+                    </select>
+                </div>
+
+                <button type="submit">Update Category</button>
+            </form>
+        </div>
+    </div>
+
+    <script th:src="@{/js/script.js}"></script>
+</body>
+
+</html>

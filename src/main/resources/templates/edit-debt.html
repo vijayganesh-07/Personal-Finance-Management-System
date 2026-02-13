@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Debt</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <nav class="glass-nav">
+        <a th:href="@{/dashboard}" class="nav-brand">FinanceHub</a>
+
+        <div class="hamburger-menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+
+        <div class="nav-links">
+            <a th:href="@{/dashboard}">Dashboard</a>
+            <a th:href="@{/view/family-members}">Family</a>
+            <a th:href="@{/view/transactions}">Transactions</a>
+            <a th:href="@{/view/categories}">Categories</a>
+            <a th:href="@{/view/deposits}">Fixed Deposits</a>
+            <a th:href="@{/view/debts}" class="active">Debts</a>
+            <a th:href="@{/logout}" style="color: var(--danger);">Logout</a>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <a th:href="@{/view/debts}"
+            style="color: var(--text-muted); text-decoration: none; margin-bottom: 1rem; display: inline-block;">&larr;
+            Back to Debts</a>
+
+        <div class="card" style="max-width: 600px; margin: 0 auto;">
+            <h3 style="margin-bottom: 1.5rem; color: var(--text-main);">Edit Debt</h3>
+
+            <form th:action="@{/view/debts/edit/{id}(id=${debt.debtId})}" th:object="${debt}" method="post">
+                <div>
+                    <label>Member:</label>
+                    <select name="memberId" required>
+                        <option th:each="member : ${members}" th:value="${member.memberId}" th:text="${member.name}"
+                            th:selected="${member.memberId == debt.member.memberId}">
+                        </option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Lender Type:</label>
+                    <select th:field="*{lenderType}">
+                        <option value="BANK">Bank</option>
+                        <option value="NBFC">NBFC</option>
+                        <option value="APP">App</option>
+                        <option value="PERSON">Person</option>
+                        <option value="OTHER">Other</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Lender Name:</label>
+                    <input type="text" th:field="*{lenderName}" required>
+                </div>
+
+                <div>
+                    <label>Debt Type:</label>
+                    <select th:field="*{debtType}">
+                        <option value="LOAN_TAKEN">Loan Taken</option>
+                        <option value="MONEY_LENT">Money Lent</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Principal Amount:</label>
+                    <input type="number" step="0.01" th:field="*{principalAmount}" required>
+                </div>
+
+                <div>
+                    <label>Outstanding Amount:</label>
+                    <input type="number" step="0.01" th:field="*{outstandingAmount}" required>
+                </div>
+
+                <div>
+                    <label>Interest Rate (%):</label>
+                    <input type="number" step="0.01" th:field="*{interestRate}">
+                </div>
+
+                <div>
+                    <label>Start Date:</label>
+                    <input type="date" name="startDate" th:value="${debt.startDate}" required>
+                </div>
+
+                <div>
+                    <label>Status:</label>
+                    <select th:field="*{status}">
+                        <option value="ACTIVE">Active</option>
+                        <option value="CLOSED">Closed</option>
+                    </select>
+                </div>
+
+                <button type="submit">Update Debt</button>
+            </form>
+        </div>
+    </div>
+
+    <script th:src="@{/js/script.js}"></script>
+</body>
+
+</html>

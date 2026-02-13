@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinanceHub - Family Members</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <nav class="glass-nav">
+        <a th:href="@{/dashboard}" class="nav-brand">FinanceHub</a>
+
+        <div class="hamburger-menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+
+        <div class="nav-links">
+            <a th:href="@{/dashboard}">Dashboard</a>
+            <a th:href="@{/view/family-members}" class="active">Family</a>
+            <a th:href="@{/view/transactions}">Transactions</a>
+            <a th:href="@{/view/categories}">Categories</a>
+            <a th:href="@{/view/deposits}">Fixed Deposits</a>
+            <a th:href="@{/view/debts}">Debts</a>
+            <a th:href="@{/logout}" style="color: var(--danger);">Logout</a>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <div style="display: flex; flex-direction: column; gap: 2rem;">
+
+            <!-- Error Alerts -->
+            <div th:if="${param.error}" class="alert error"
+                style="background-color: #fee2e2; color: #dc2626; padding: 1rem; border-radius: 0.5rem; margin-bottom: 1rem;">
+                <span th:if="${param.error[0] == 'has_transactions'}">Cannot delete: This member has recorded
+                    transactions.</span>
+                <span th:if="${param.error[0] == 'has_debts'}">Cannot delete: This member has active debts.</span>
+                <span th:if="${param.error[0] == 'has_deposits'}">Cannot delete: This member has fixed deposits.</span>
+            </div>
+
+            <!-- Add Member Form -->
+            <div class="card">
+                <h3 style="margin-bottom: 1.5rem; color: var(--text-main);">Add Family Member</h3>
+                <form th:action="@{/view/family-members/add}" method="post">
+                    <div>
+                        <label>Name:</label>
+                        <input type="text" name="name" placeholder="Enter full name" required>
+                    </div>
+
+                    <div>
+                        <label>Relationship:</label>
+                        <select name="relationship">
+                            <option value="Head">Head</option>
+                            <option value="Spouse">Spouse</option>
+                            <option value="Child">Child</option>
+                            <option value="Parent">Parent</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label>Base Monthly Income:</label>
+                        <input type="number" name="baseMonthlyIncome" step="0.01" placeholder="₹" required>
+                    </div>
+
+                    <!-- Hidden User ID -->
+                    <input type="hidden" name="userId" value="1" />
+
+                    <button type="submit">Add Member</button>
+                </form>
+            </div>
+
+            <!-- Members List -->
+            <div class="card">
+                <h3 style="margin-bottom: 1rem; color: var(--text-main);">Family Members List</h3>
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Relationship</th>
+                                <th>Base Monthly Income</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="member : ${familyMembers}">
+                                <td th:text="${member.name}"></td>
+                                <td th:text="${member.relationship}"></td>
+                                <td
+                                    th:text="'₹' + ${#numbers.formatDecimal(member.baseMonthlyIncome, 0, 'COMMA', 0, 'POINT')}">
+                                </td>
+                                <td>
+                                    <a th:href="@{/view/family-members/edit/{id}(id=${member.memberId})}"
+                                        style="color: var(--primary);">Edit</a>
+                                    |
+                                    <a th:href="@{/view/family-members/delete/{id}(id=${member.memberId})}"
+                                        onclick="return confirm('Are you sure? This cannot be undone.')"
+                                        style="color: var(--danger);">Delete</a>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(familyMembers)}">
+                                <td colspan="4" style="text-align:center;">No family members found.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="app-footer">
+        <p>&copy; 2025 FinanceHub. All rights reserved.</p>
+        <div style="margin-top: 10px;">
+            <a href="#">Privacy Policy</a>
+            <a href="#">Terms of Service</a>
+        </div>
+    </footer>
+
+    <script th:src="@{/js/script.js}"></script>
+</body>
+
+</html>

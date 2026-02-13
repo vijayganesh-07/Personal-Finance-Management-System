@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinanceHub - Debts & Loans</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <nav class="glass-nav">
+        <a th:href="@{/dashboard}" class="nav-brand">FinanceHub</a>
+
+        <div class="hamburger-menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+
+        <div class="nav-links">
+            <a th:href="@{/dashboard}">Dashboard</a>
+            <a th:href="@{/view/family-members}">Family</a>
+            <a th:href="@{/view/transactions}">Transactions</a>
+            <a th:href="@{/view/categories}">Categories</a>
+            <a th:href="@{/view/deposits}">Fixed Deposits</a>
+            <a th:href="@{/view/debts}" class="active">Debts</a>
+            <a th:href="@{/logout}" style="color: var(--danger);">Logout</a>
+        </div>
+    </nav>
+
+    <div class="main-container">
+
+        <!-- Stats Cards (Could update with controller data later) -->
+        <!--
+        <div class="dashboard-grid" style="margin-bottom: 2rem;">
+            <div class="card stat-card debts">
+                <h3>Total Outstanding</h3>
+                <p>₹34,78,000</p>
+            </div>
+            <div class="card stat-card expense">
+                <h3>Total Monthly EMI</h3>
+                <p>₹68,000</p>
+            </div>
+        </div>
+        -->
+
+        <div style="display: flex; flex-direction: column; gap: 2rem;">
+            <!-- Add Debt Form -->
+            <div class="card">
+                <h3 style="margin-bottom: 1.5rem; color: var(--text-main);">Record New Debt</h3>
+                <form th:action="@{/view/debts/add}" th:object="${newDebt}" method="post">
+                    <div>
+                        <label>Member:</label>
+                        <select name="memberId" required>
+                            <option value="" disabled selected>Select Member</option>
+                            <option th:each="member : ${members}" th:value="${member.memberId}"
+                                th:text="${member.name}"></option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label>Lender Type:</label>
+                        <select th:field="*{lenderType}">
+                            <option value="BANK">Bank</option>
+                            <option value="NBFC">NBFC</option>
+                            <option value="APP">App</option>
+                            <option value="PERSON">Person</option>
+                            <option value="OTHER">Other</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label>Lender Name:</label>
+                        <input type="text" th:field="*{lenderName}" placeholder="Lender Name" required>
+                    </div>
+
+                    <div>
+                        <label>Debt Type:</label>
+                        <select th:field="*{debtType}">
+                            <option value="LOAN_TAKEN">Loan Taken</option>
+                            <option value="MONEY_LENT">Money Lent</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label>Principal Amount:</label>
+                        <input type="number" step="0.01" th:field="*{principalAmount}" placeholder="₹" required>
+                    </div>
+
+                    <div>
+                        <label>Interest Rate (%):</label>
+                        <input type="number" step="0.01" th:field="*{interestRate}" placeholder="%">
+                    </div>
+
+                    <div>
+                        <label>Start Date:</label>
+                        <input type="date" th:field="*{startDate}">
+                    </div>
+
+                    <button type="submit">Save Debt</button>
+                </form>
+            </div>
+
+            <!-- Active Debts Table -->
+            <div class="card">
+                <h3 style="margin-bottom: 1rem; color: var(--text-main);">Active Debts</h3>
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Member</th>
+                                <th>Lender Type</th>
+                                <th>Lender Name</th>
+                                <th>Debt Type</th>
+                                <th>Principal</th>
+                                <th>Int. %</th>
+                                <th>Start Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="debt : ${debts}">
+                                <td th:text="${debt.member.name}"></td>
+                                <td th:text="${debt.lenderType}"></td>
+                                <td th:text="${debt.lenderName}"></td>
+                                <td th:text="${debt.debtType}"></td>
+                                <td th:text="'₹' + ${debt.principalAmount}"></td>
+                                <td th:text="${debt.interestRate != null ? debt.interestRate + '%' : '-'}"></td>
+                                <td th:text="${debt.startDate}"></td>
+                                <td th:text="${debt.status}"></td>
+                                <td>
+                                    <a th:href="@{/view/debts/edit/{id}(id=${debt.debtId})}"
+                                        style="color: var(--primary);">Edit</a>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(debts)}">
+                                <td colspan="6" style="text-align:center;">No active debts found.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="app-footer">
+        <p>&copy; 2025 FinanceHub. All rights reserved.</p>
+        <div style="margin-top: 10px;">
+            <a href="#">Privacy Policy</a>
+            <a href="#">Terms of Service</a>
+        </div>
+    </footer>
+
+    <script th:src="@{/js/script.js}"></script>
+</body>
+
+</html>

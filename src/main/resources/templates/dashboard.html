@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinanceHub - Dashboard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <nav class="glass-nav">
+        <a th:href="@{/dashboard}" class="nav-brand">FinanceHub</a>
+
+        <div class="hamburger-menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+
+        <div class="nav-links">
+            <a th:href="@{/dashboard}" class="active">Dashboard</a>
+            <a th:href="@{/view/family-members}">Family</a>
+            <a th:href="@{/view/transactions}">Transactions</a>
+            <a th:href="@{/view/categories}">Categories</a>
+            <a th:href="@{/view/deposits}">Fixed Deposits</a>
+            <a th:href="@{/view/debts}">Debts</a>
+            <a th:href="@{/logout}" style="color: var(--danger);">Logout</a>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <!-- Welcome Message -->
+        <h2 style="margin-bottom: 20px; color: var(--text-main);">Welcome, <span th:text="${user.fullName}">User</span>!
+        </h2>
+
+        <div class="dashboard-grid">
+            <div class="card stat-card income">
+                <h3>Total Family Income</h3>
+                <p th:text="'₹' + ${#numbers.formatDecimal(totalIncome, 0, 'COMMA', 0, 'POINT')}">₹0</p>
+            </div>
+
+            <div class="card stat-card expense">
+                <h3>Expenses (This Month)</h3>
+                <p th:text="'₹' + ${#numbers.formatDecimal(currentMonthExpense, 0, 'COMMA', 0, 'POINT')}">₹0</p>
+                <p style="font-size: 0.9rem; opacity: 0.8; margin-top: 0.5rem;"
+                    th:text="'Total: ₹' + ${#numbers.formatDecimal(totalExpense, 0, 'COMMA', 0, 'POINT')}">Total: ₹0</p>
+            </div>
+
+            <!-- Net Savings Removed -->
+
+            <div class="card stat-card debts">
+                <h3>Total Debts</h3>
+                <p th:text="'₹' + ${#numbers.formatDecimal(totalDebt, 0, 'COMMA', 0, 'POINT')}">₹0</p>
+            </div>
+
+            <div class="card stat-card savings">
+                <h3>Total Deposited</h3>
+                <p th:text="'₹' + ${#numbers.formatDecimal(totalDeposited, 0, 'COMMA', 0, 'POINT')}">₹0</p>
+            </div>
+        </div>
+
+        <div class="dashboard-grid charts-grid" style="gap: 1.5rem; margin-top: 2rem;">
+
+            <!-- Expense Chart -->
+            <div class="card chart-card">
+                <div
+                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; gap: 1rem;">
+                    <h3>Expenses</h3>
+                    <select id="expenseFilter" onchange="updateChart('expense')">
+                        <option value="category">By Category</option>
+                        <option value="member">By Member</option>
+                    </select>
+                </div>
+                <canvas id="expenseChart" style="max-height: 300px;"></canvas>
+            </div>
+
+            <!-- Deposits Chart -->
+            <div class="card chart-card">
+                <div
+                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; gap: 1rem;">
+                    <h3>Deposits</h3>
+                    <select id="depositFilter" onchange="updateChart('deposit')">
+                        <option value="bank">By Bank</option>
+                        <option value="member">By Member</option>
+                    </select>
+                </div>
+                <canvas id="depositChart" style="max-height: 300px;"></canvas>
+                <div id="noDepositData"
+                    style="display:none; text-align:center; color: var(--text-muted); padding: 2rem;">No deposits found.
+                </div>
+            </div>
+
+            <!-- Debts Chart -->
+            <div class="card chart-card">
+                <div
+                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; gap: 1rem;">
+                    <h3>Debts</h3>
+                    <select id="debtFilter" onchange="updateChart('debt')">
+                        <option value="lender">By Lender</option>
+                        <option value="member">By Member</option>
+                    </select>
+                </div>
+                <canvas id="debtChart" style="max-height: 300px;"></canvas>
+                <div id="noDebtData" style="display:none; text-align:center; color: var(--text-muted); padding: 2rem;">
+                    No active debts found.</div>
+            </div>
+
+            <!-- Income Chart -->
+            <div class="card chart-card">
+                <div
+                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; gap: 1rem;">
+                    <h3>Income Split</h3>
+                    <select id="incomeFilter" onchange="updateChart('income')">
+                        <option value="member">By Member</option>
+                        <option value="source">By Source</option>
+                    </select>
+                </div>
+                <!-- No dropdown needed if only "By Member" -->
+                <canvas id="incomeChart" style="max-height: 300px;"></canvas>
+                <div id="noIncomeData"
+                    style="display:none; text-align:center; color: var(--text-muted); padding: 2rem;">
+                    No income recorded.</div>
+            </div>
+
+        </div>
+
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script th:inline="javascript">
+            // --- Data from Backend ---
+            const chartData = {
+                expense: {
+                    category: { labels: /*[[${expenseCategories}]]*/[], values: /*[[${expenseValues}]]*/[] },
+                    member: { labels: /*[[${expensesByMemberKeys}]]*/[], values: /*[[${expensesByMemberValues}]]*/[] }
+                },
+                deposit: {
+                    bank: { labels: /*[[${depositsByBankKeys}]]*/[], values: /*[[${depositsByBankValues}]]*/[] },
+                    member: { labels: /*[[${depositsByMemberKeys}]]*/[], values: /*[[${depositsByMemberValues}]]*/[] }
+                },
+                debt: {
+                    lender: { labels: /*[[${debtsByLenderKeys}]]*/[], values: /*[[${debtsByLenderValues}]]*/[] },
+                    member: { labels: /*[[${debtsByMemberKeys}]]*/[], values: /*[[${debtsByMemberValues}]]*/[] }
+                },
+                income: {
+                    member: { labels: /*[[${incomeByMemberKeys}]]*/[], values: /*[[${incomeByMemberValues}]]*/[] },
+                    source: { labels: /*[[${incomeBySourceKeys}]]*/[], values: /*[[${incomeBySourceValues}]]*/[] }
+                }
+            };
+
+            // --- Dynamic Color Generation ---
+            const baseColors = ['#e87a2c', '#118AB2', '#EF476F', '#FFD166', '#06D6A0', '#9a44d4', '#D90429'];
+
+            function getColors(count) {
+                let currentColors = [...baseColors];
+                while (currentColors.length < count) {
+                    // Generate a random hex color
+                    const randomColor = '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0');
+                    currentColors.push(randomColor);
+                }
+                return currentColors;
+            }
+
+            // --- Chart Instances ---
+            let charts = {};
+
+            function initChart(type, canvasId, defaultKey, label) {
+                const ctx = document.getElementById(canvasId).getContext('2d');
+                const initialData = chartData[type][defaultKey];
+
+                // Check if data exists
+                if (!initialData.labels || initialData.labels.length === 0) {
+                    document.getElementById(canvasId).style.display = 'none';
+                    const noDataMsg = document.getElementById('no' + type.charAt(0).toUpperCase() + type.slice(1) + 'Data');
+                    if (noDataMsg) noDataMsg.style.display = 'block';
+                    return null;
+                }
+
+                return new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: initialData.labels,
+                        datasets: [{
+                            label: label,
+                            data: initialData.values,
+                            backgroundColor: getColors(initialData.labels.length),
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: { position: 'bottom', labels: { boxWidth: 12 } }
+                        }
+                    }
+                });
+            }
+
+            // --- Initialize ---
+            charts.expense = initChart('expense', 'expenseChart', 'category', 'Expenses');
+            charts.deposit = initChart('deposit', 'depositChart', 'bank', 'Deposits');
+            charts.debt = initChart('debt', 'debtChart', 'lender', 'Debts');
+            charts.income = initChart('income', 'incomeChart', 'member', 'Income Split');
+
+            // --- Update Function ---
+            window.updateChart = function (type) {
+                const filterId = type + 'Filter';
+                const key = document.getElementById(filterId).value;
+                const newData = chartData[type][key];
+                const chart = charts[type];
+
+                if (chart) {
+                    chart.data.labels = newData.labels;
+                    chart.data.datasets[0].data = newData.values;
+                    // Update colors dynamically
+                    chart.data.datasets[0].backgroundColor = getColors(newData.labels.length);
+                    chart.update();
+                }
+            };
+        </script>
+    </div>
+
+    <footer class="app-footer">
+        <p>&copy; 2025 FinanceHub. All rights reserved.</p>
+        <div style="margin-top: 10px;">
+            <a href="#">Privacy Policy</a>
+            <a href="#">Terms of Service</a>
+        </div>
+    </footer>
+
+</body>
+
+
+</html>

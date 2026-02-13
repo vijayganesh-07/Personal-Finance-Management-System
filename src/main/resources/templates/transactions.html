@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinanceHub - Transactions</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <nav class="glass-nav">
+        <a th:href="@{/dashboard}" class="nav-brand">FinanceHub</a>
+
+        <div class="hamburger-menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+
+        <div class="nav-links">
+            <a th:href="@{/dashboard}">Dashboard</a>
+            <a th:href="@{/view/family-members}">Family</a>
+            <a th:href="@{/view/transactions}" class="active">Transactions</a>
+            <a th:href="@{/view/categories}">Categories</a>
+            <a th:href="@{/view/deposits}">Fixed Deposits</a>
+            <a th:href="@{/view/debts}">Debts</a>
+            <a th:href="@{/logout}" style="color: var(--danger);">Logout</a>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <div style="display: flex; flex-direction: column; gap: 2rem;">
+
+            <!-- Add Transaction Form -->
+            <div class="card" style="padding: 2.5rem;">
+                <h3 style="margin-bottom: 1.5rem; color: var(--text-main);">Add Transaction</h3>
+                <form th:action="@{/view/transactions/add}" th:object="${newTransaction}" method="post">
+                    <div>
+                        <label>Amount:</label>
+                        <input type="number" step="0.01" th:field="*{amount}" placeholder="₹" required>
+                    </div>
+
+                    <div>
+                        <label>Description:</label>
+                        <input type="text" th:field="*{description}" placeholder="Description">
+                    </div>
+
+                    <div>
+                        <label>Date:</label>
+                        <input type="date" th:field="*{transactionDate}">
+                    </div>
+
+                    <div>
+                        <label>Family Member:</label>
+                        <select name="memberId" required>
+                            <option value="" disabled selected>Select Member</option>
+                            <option th:each="member : ${members}" th:value="${member.memberId}"
+                                th:text="${member.name}"></option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label>Category:</label>
+                        <select name="categoryId">
+                            <option value="">None</option>
+                            <option th:each="cat : ${categories}" th:value="${cat.categoryId}"
+                                th:text="${cat.categoryName}"></option>
+                        </select>
+                    </div>
+                    <!-- Linked Debt Removed as per request -->
+
+                    <button type="submit" style="margin-top: 1rem;">Add Transaction</button>
+                </form>
+            </div>
+
+
+
+            <!-- Filter Modal -->
+            <div id="filterModal" class="modal-overlay">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3 style="margin:0; color: var(--text-main);">Filter & Sort Transactions</h3>
+                        <button onclick="closeFilterModal()" class="close-modal">&times;</button>
+                    </div>
+
+                    <form th:action="@{/view/transactions}" method="get"
+                        style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+
+                        <div>
+                            <label>Member:</label>
+                            <select name="memberId">
+                                <option value="">All Members</option>
+                                <option th:each="m : ${members}" th:value="${m.memberId}" th:text="${m.name}"
+                                    th:selected="${m.memberId == selectedMemberId}"></option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label>Category:</label>
+                            <select name="categoryId">
+                                <option value="">All Categories</option>
+                                <option th:each="c : ${categories}" th:value="${c.categoryId}"
+                                    th:text="${c.categoryName}" th:selected="${c.categoryId == selectedCategoryId}">
+                                </option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label>Year:</label>
+                            <select name="year">
+                                <option value="">All Years</option>
+                                <option th:each="y : ${#numbers.sequence(#dates.year(#dates.createNow()), 2020)}"
+                                    th:value="${y}" th:text="${y}" th:selected="${y == selectedYear}"></option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label>Month:</label>
+                            <select name="month">
+                                <option value="">All Months</option>
+                                <option value="1" th:selected="${selectedMonth == 1}">January</option>
+                                <option value="2" th:selected="${selectedMonth == 2}">February</option>
+                                <option value="3" th:selected="${selectedMonth == 3}">March</option>
+                                <option value="4" th:selected="${selectedMonth == 4}">April</option>
+                                <option value="5" th:selected="${selectedMonth == 5}">May</option>
+                                <option value="6" th:selected="${selectedMonth == 6}">June</option>
+                                <option value="7" th:selected="${selectedMonth == 7}">July</option>
+                                <option value="8" th:selected="${selectedMonth == 8}">August</option>
+                                <option value="9" th:selected="${selectedMonth == 9}">September</option>
+                                <option value="10" th:selected="${selectedMonth == 10}">October</option>
+                                <option value="11" th:selected="${selectedMonth == 11}">November</option>
+                                <option value="12" th:selected="${selectedMonth == 12}">December</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label>Sort By:</label>
+                            <select name="sortBy">
+                                <option value="date" th:selected="${sortBy == 'date'}">Date</option>
+                                <option value="amount" th:selected="${sortBy == 'amount'}">Amount</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label>Order:</label>
+                            <select name="sortDir">
+                                <option value="desc" th:selected="${sortDir == 'desc'}">Newest/Highest</option>
+                                <option value="asc" th:selected="${sortDir == 'asc'}">Oldest/Lowest</option>
+                            </select>
+                        </div>
+
+                        <div style="grid-column: 1 / -1; display: flex; gap: 1rem; margin-top: 1rem;">
+                            <button type="submit" style="flex: 1; margin: 0;">Apply Filters</button>
+                            <button type="button" onclick="window.location.href='/view/transactions'"
+                                style="flex: 1; margin: 0; background: var(--danger);">Reset</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Transaction History -->
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h3 style="margin: 0; color: var(--text-main);">Transaction History</h3>
+                    <button onclick="openFilterModal()"
+                        style="display: flex; align-items: center; gap: 0.5rem; width: auto; background: var(--primary); color: white; padding: 0.6rem 1.2rem; border-radius: var(--radius); border: none; cursor: pointer;">
+                        <span>Filter & Sort</span>
+                    </button>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Member</th>
+                                <th>Description</th>
+                                <th>Category</th>
+                                <th>Amount</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="txn : ${transactions}">
+                                <td th:text="${txn.transactionDate}"></td>
+                                <td th:text="${txn.member.name}"></td>
+                                <td th:text="${txn.description}"></td>
+                                <td th:text="${txn.category != null ? txn.category.categoryName : '-'}"></td>
+                                <td th:text="${txn.category != null && txn.category.type.name() == 'INCOME' ? '+' : '-'} + '₹' + ${txn.amount}"
+                                    th:class="${txn.category != null && txn.category.type.name() == 'INCOME'} ? 'text-success' : 'text-danger'"
+                                    style="font-weight: 600;">
+                                </td>
+                                <td>
+                                    <a th:href="@{/view/transactions/edit/{id}(id=${txn.transactionId})}"
+                                        style="color: var(--primary);">Edit</a>
+                                    |
+                                    <a th:href="@{/view/transactions/delete/{id}(id=${txn.transactionId})}"
+                                        onclick="return confirm('Are you sure?')"
+                                        style="color: var(--danger);">Delete</a>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(transactions)}">
+                                <td colspan="7" style="text-align:center;">No transactions found.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="app-footer">
+        <p>&copy; 2025 FinanceHub. All rights reserved.</p>
+        <div style="margin-top: 10px;">
+            <a href="#">Privacy Policy</a>
+            <a href="#">Terms of Service</a>
+        </div>
+    </footer>
+
+    <script th:src="@{/js/script.js}"></script>
+</body>
+
+</html>

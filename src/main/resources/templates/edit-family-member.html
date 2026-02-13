@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Family Member</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <nav class="glass-nav">
+        <a th:href="@{/dashboard}" class="nav-brand">FinanceHub</a>
+
+        <div class="hamburger-menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+
+        <div class="nav-links">
+            <a th:href="@{/dashboard}">Dashboard</a>
+            <a th:href="@{/view/family-members}" class="active">Family</a>
+            <a th:href="@{/view/transactions}">Transactions</a>
+            <a th:href="@{/view/categories}">Categories</a>
+            <a th:href="@{/view/deposits}">Fixed Deposits</a>
+            <a th:href="@{/view/debts}">Debts</a>
+            <a th:href="@{/logout}" style="color: var(--danger);">Logout</a>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <a th:href="@{/view/family-members}"
+            style="color: var(--text-muted); text-decoration: none; margin-bottom: 1rem; display: inline-block;">&larr;
+            Back to Members</a>
+
+        <div class="card" style="max-width: 600px; margin: 0 auto;">
+            <h3 style="margin-bottom: 1.5rem; color: var(--text-main);">Edit Family Member</h3>
+
+            <form th:action="@{/view/family-members/edit/{id}(id=${member.memberId})}" th:object="${member}"
+                method="post">
+                <div>
+                    <label>Name:</label>
+                    <input type="text" th:field="*{name}" required>
+                </div>
+
+                <div>
+                    <label>Relationship:</label>
+                    <select th:field="*{relationship}">
+                        <option value="Head">Head</option>
+                        <option value="Spouse">Spouse</option>
+                        <option value="Child">Child</option>
+                        <option value="Parent">Parent</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Base Monthly Income:</label>
+                    <input type="number" step="0.01" th:field="*{baseMonthlyIncome}" required>
+                </div>
+
+                <!-- Hidden User ID -->
+                <input type="hidden" name="userId" value="1" />
+
+                <button type="submit">Update Member</button>
+            </form>
+        </div>
+    </div>
+
+    <script th:src="@{/js/script.js}"></script>
+</body>
+
+</html>

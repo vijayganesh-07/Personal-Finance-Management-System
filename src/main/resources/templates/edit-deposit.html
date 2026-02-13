@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Fixed Deposit</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <nav class="glass-nav">
+        <a th:href="@{/dashboard}" class="nav-brand">FinanceHub</a>
+
+        <div class="hamburger-menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+
+        <div class="nav-links">
+            <a th:href="@{/dashboard}">Dashboard</a>
+            <a th:href="@{/view/family-members}">Family</a>
+            <a th:href="@{/view/transactions}">Transactions</a>
+            <a th:href="@{/view/categories}">Categories</a>
+            <a th:href="@{/view/deposits}">Fixed Deposits</a>
+            <a th:href="@{/view/debts}">Debts</a>}" class="active">Fixed Deposits</a>
+            <a th:href="@{/view/debts}">Debts</a>
+            <a th:href="@{/logout}" style="color: var(--danger);">Logout</a>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <a th:href="@{/view/deposits}"
+            style="color: var(--text-muted); text-decoration: none; margin-bottom: 1rem; display: inline-block;">&larr;
+            Back to Deposits</a>
+
+        <div class="card" style="max-width: 600px; margin: 0 auto;">
+            <h3 style="margin-bottom: 1.5rem; color: var(--text-main);">Edit Fixed Deposit</h3>
+
+            <form th:action="@{/view/deposits/edit/{id}(id=${deposit.fdId})}" th:object="${deposit}" method="post">
+                <div>
+                    <label>Bank:</label>
+                    <input type="text" th:field="*{bankName}" required>
+                </div>
+
+                <div>
+                    <label>Account Holder (Member):</label>
+                    <select name="memberId" required>
+                        <option th:each="member : ${members}" th:value="${member.memberId}" th:text="${member.name}"
+                            th:selected="${member.memberId == deposit.member.memberId}"></option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Amount:</label>
+                    <input type="number" step="0.01" th:field="*{principalAmount}" required>
+                </div>
+
+                <div>
+                    <label>Interest Rate (%):</label>
+                    <input type="number" step="0.01" th:field="*{interestRate}" required>
+                </div>
+
+                <div>
+                    <label>Start Date:</label>
+                    <input type="date" name="startDate" th:value="${deposit.startDate}" required>
+                </div>
+
+                <div>
+                    <label>Maturity Date:</label>
+                    <input type="date" name="maturityDate" th:value="${deposit.maturityDate}" required>
+                </div>
+
+                <!-- Maturity Amount Auto-Calculated -->
+
+                <button type="submit">Update Deposit</button>
+            </form>
+        </div>
+    </div>
+
+    <script th:src="@{/js/script.js}"></script>
+</body>
+
+</html>
